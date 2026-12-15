@@ -9,6 +9,7 @@ import "./theme.css";
 import "./styles.css";
 import "./auth.css";
 import "./revamp.css";
+import "./dash.css";
 import { initBackdrop } from "./lib/backdrop";
 
 applyInitialTheme();

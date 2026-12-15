@@ -1,0 +1,85 @@
+/* ══ Dashboard polish (admin + doctor) ═══════════════════════════
+   Loaded after revamp.css. Layout, tables, charts, schedule and navigation refinements. */
+
+/* ── Navigation: animated active marker ─────────────────────── */
+.side-link { position: relative; height: 42px; border-radius: 12px; transition: background-color 180ms, color 180ms, transform 180ms var(--ease-out); }
+.side-link::before { content: ""; position: absolute; left: -6px; top: 50%; width: 3px; height: 0; border-radius: 3px; background: var(--accent); transform: translateY(-50%); transition: height 240ms var(--ease-out); }
+.side-link.active { background: color-mix(in srgb, var(--surface) 85%, transparent); box-shadow: var(--shadow-sm); font-weight: 600; }
+.side-link.active::before { height: 20px; }
+@media (hover: hover) { .side-link:not(.active):hover { transform: translateX(3px); } }
+
+/* ── Stat tiles ─────────────────────────────────────────────── */
+.stat { overflow: hidden; border: 1px solid var(--line); transition: transform 260ms var(--ease-out), border-color 200ms, box-shadow 260ms var(--ease-out); }
+.stat::after { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: linear-gradient(90deg, var(--accent), transparent 70%); opacity: 0; transition: opacity 240ms; }
+.stat-value { font-variant-numeric: tabular-nums; font-family: var(--serif); font-weight: 400; font-size: 3rem; letter-spacing: -0.02em; }
+.stat-icon { border-radius: 12px; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent); }
+@media (hover: hover) and (pointer: fine) {
+  a.stat:hover { transform: translateY(-3px); border-color: var(--ink-2); box-shadow: var(--shadow); }
+  a.stat:hover::after { opacity: 1; }
+}
+
+/* ── Charts ─────────────────────────────────────────────────── */
+.bar-fill { border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 70%, #fff), color-mix(in srgb, var(--accent) 38%, transparent)); }
+.bar:hover .bar-fill, .bar.is-active .bar-fill, .bar:focus-visible .bar-fill { background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 55%, transparent)); box-shadow: 0 6px 18px -6px var(--accent); }
+.hbar-fill { background: linear-gradient(90deg, var(--accent), #4f8cf0) !important; border-radius: 999px; }
+
+/* ── Tables: one line per row, sticky header, calm rows ─────── */
+.table-scroll { padding: 6px 8px 10px; }
+.table { border-spacing: 0 6px; }
+.table th { position: sticky; top: 0; z-index: 1; padding: 10px 16px 6px; font-size: 0.6875rem; letter-spacing: 0.07em; text-transform: uppercase; font-weight: 600; background: transparent; }
+.table td { padding: 12px 16px; white-space: nowrap; border-top: 1px solid transparent; border-bottom: 1px solid transparent; background: color-mix(in srgb, var(--surface) 78%, transparent); }
+.table td:first-child { border-left: 1px solid transparent; }
+.table td .sub { display: block; margin-top: 1px; }
+.table tbody tr { transition: transform 200ms var(--ease-out); }
+.table tbody tr:hover td { background: var(--surface); border-color: var(--line); box-shadow: 0 8px 20px -14px rgba(21, 23, 20, 0.35); }
+.table .person .strong { white-space: nowrap; }
+.table td.wrap { white-space: normal; }
+.table .actions .icon-btn { opacity: 0.55; transition: opacity 160ms, background-color 160ms, color 160ms; }
+.table tr:hover .actions .icon-btn { opacity: 1; }
+.avatar-sm { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent); }
+
+/* ── Page header ────────────────────────────────────────────── */
+.page-header { margin-bottom: 22px; }
+
+/* ── Doctor: day summary ────────────────────────────────────── */
+.day-stats { display: grid; grid-template-columns: repeat(3, minmax(90px, 1fr)) minmax(220px, 2fr); gap: 10px; margin-bottom: 14px; }
+.day-stat { display: grid; align-content: center; gap: 2px; padding: 14px 18px; border: 1px solid var(--line); border-radius: var(--r-lg); background: color-mix(in srgb, var(--surface) 70%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); transition: transform 240ms var(--ease-out), border-color 200ms; }
+.day-stat:hover { transform: translateY(-2px); border-color: var(--ink-2); }
+.day-stat-value { font-family: var(--serif); font-size: 2.4rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.day-stat-label { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.02em; }
+.day-stat-next { background: linear-gradient(135deg, #0b3d31, #0b6e55 60%, #1d5fd0); color: #fff; border-color: transparent; }
+.day-stat-next .day-stat-label { color: rgba(255, 255, 255, 0.72); }
+.day-stat-name { font-family: var(--serif); font-size: 1.6rem; line-height: 1.1; }
+.day-stat-time { font-size: 0.8125rem; font-weight: 600; opacity: 0.9; }
+@media (max-width: 760px) { .day-stats { grid-template-columns: 1fr 1fr 1fr; } .day-stat-next { grid-column: 1 / -1; } }
+
+/* ── Doctor: schedule list ──────────────────────────────────── */
+.progress { height: 36px; border-radius: 999px; overflow: hidden; }
+.progress-bar { background: linear-gradient(90deg, var(--accent), #4f8cf0) !important; opacity: 0.9; }
+.visits { padding: 8px; display: grid; gap: 6px; background: transparent !important; border: 0 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.visit { position: relative; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 78%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); transition: transform 220ms var(--ease-out), border-color 200ms, box-shadow 240ms var(--ease-out); }
+.visit::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 3px; background: var(--line); transition: background-color 200ms; }
+.visit.is-next { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); box-shadow: 0 10px 30px -16px var(--accent); }
+.visit.is-next::before { background: var(--accent); }
+.visit.is-seen::before { background: var(--green); opacity: 0.6; }
+@media (hover: hover) { .visit:not(.is-open):hover { transform: translateX(3px); border-color: var(--ink-2); } }
+.visit-row { grid-template-columns: 84px 1fr auto; padding: 16px 20px 16px 22px; }
+.visit-time { font-variant-numeric: tabular-nums; font-size: 1rem; font-weight: 650; white-space: nowrap; }
+.next-pill { display: inline-block; margin-left: 10px; padding: 2px 9px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 0.6875rem; font-weight: 650; letter-spacing: 0.03em; vertical-align: 2px; animation: pill-pulse 2.4s ease-in-out infinite; }
+:root[data-theme="dark"] .next-pill { color: #06150d; }
+@keyframes pill-pulse { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 0%, transparent), 0 0 0 0 transparent; } 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .next-pill { animation: none; } }
+
+/* ── Doctor: week grid ──────────────────────────────────────── */
+.event { border-radius: 8px; transition: transform 160ms var(--ease-out), box-shadow 200ms; }
+
+/* ── Overlays & menus: frosted ──────────────────────────────── */
+.modal-card, .palette, .cmdk, .acct-pop { background: color-mix(in srgb, var(--surface) 88%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3); border: 1px solid var(--line); }
+
+/* ── Focus: visible, branded ────────────────────────────────── */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+/* Fit the 7-column appointments table at laptop widths */
+.table th, .table td { padding-left: 12px; padding-right: 12px; }
+.table-scroll { padding: 4px 4px 8px; }
+@media (max-width: 1500px) { .content { padding: 32px 26px 56px; } .shell { grid-template-columns: 232px 1fr; } }

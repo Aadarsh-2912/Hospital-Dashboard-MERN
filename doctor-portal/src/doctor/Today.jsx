@@ -23,7 +23,7 @@ const age = (dob) => {
   return a;
 };
 
-const Visit = ({ appt, onChange }) => {
+const Visit = ({ appt, onChange, isNext }) => {
   const [open, setOpen] = useState(false);
   const [notes, setNotes] = useState(appt.clinicalNotes || "");
   const [saving, setSaving] = useState(false);
@@ -51,11 +51,11 @@ const Visit = ({ appt, onChange }) => {
   };
 
   return (
-    <li className={`visit ${appt.seenAt ? "is-seen" : ""} ${open ? "is-open" : ""}`}>
+    <li className={`visit ${appt.seenAt ? "is-seen" : ""} ${open ? "is-open" : ""} ${isNext ? "is-next" : ""}`}>
       <button className="visit-row" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
         <span className="visit-time">{formatTime(appt.startsAt)}</span>
         <span className="visit-who">
-          <span className="strong">{fullName(appt)}</span>
+          <span className="strong">{fullName(appt)}{isNext && <span className="next-pill">Up next</span>}</span>
           <span className="sub">
             {age(appt.dob)} yrs · {appt.gender.toLowerCase()} · {appt.hasVisited ? "returning" : "new patient"}
           </span>
@@ -154,6 +154,10 @@ const MySchedule = () => {
   const isToday = date === hospitalDate();
   const label = formatDay(`${date}T12:00:00Z`, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
   const seen = data?.filter((a) => a.seenAt).length || 0;
+  const active = data?.filter((a) => a.status !== "CANCELLED" && a.status !== "REJECTED") || [];
+  const upcoming = data?.find((a) => !a.seenAt && a.status !== "CANCELLED" && a.status !== "REJECTED" && (!isToday || new Date(a.startsAt) >= new Date(Date.now() - 20 * 60000)));
+  const nextAppt = upcoming || data?.find((a) => !a.seenAt && a.status !== "CANCELLED" && a.status !== "REJECTED");
+  const remaining = data ? data.filter((a) => !a.seenAt && a.status !== "CANCELLED" && a.status !== "REJECTED").length : 0;
 
   return (
     <>
@@ -177,6 +181,19 @@ const MySchedule = () => {
       />
 
       {data && data.length > 0 && (
+        <div className="day-stats">
+          <div className="day-stat"><span className="day-stat-value">{active.length}</span><span className="day-stat-label">Scheduled</span></div>
+          <div className="day-stat"><span className="day-stat-value">{seen}</span><span className="day-stat-label">Seen</span></div>
+          <div className="day-stat"><span className="day-stat-value">{remaining}</span><span className="day-stat-label">Remaining</span></div>
+          <div className="day-stat day-stat-next">
+            <span className="day-stat-label">Next patient</span>
+            <span className="day-stat-name">{nextAppt ? fullName(nextAppt) : "All caught up"}</span>
+            {nextAppt && <span className="day-stat-time">{formatTime(nextAppt.startsAt)}</span>}
+          </div>
+        </div>
+      )}
+
+      {data && data.length > 0 && (
         <div className="progress" aria-label={`${seen} of ${data.length} seen`}>
           <div className="progress-bar" style={{ transform: `scaleX(${seen / data.length})` }} />
           <span>{seen} of {data.length} seen</span>
@@ -195,6 +212,7 @@ const MySchedule = () => {
             <Visit
               key={a.id}
               appt={a}
+              isNext={nextAppt?.id === a.id}
               onChange={(updated) => setData((list) => list.map((x) => (x.id === updated.id ? { ...x, ...updated } : x)))}
             />
           ))}
