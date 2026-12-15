@@ -1,4 +1,4 @@
-import { createClerkClient, verifyToken } from "@clerk/express";
+import { createClerkClient, verifyToken as verifyClerkToken } from "@clerk/express";
 import { prisma } from "../lib/prisma.js";
 import { adminEmails, authMode, clerkConfigured, clerkInstances } from "../lib/config.js";
 import { verifyToken } from "../lib/tokens.js";
@@ -81,7 +81,7 @@ export const requireUser = catchAsyncErrors(async (req, res, next) => {
 
   for (const instance of clerkInstances) {
     try {
-      const payload = await verifyToken(token, { secretKey: instance.secretKey });
+      const payload = await verifyClerkToken(token, { secretKey: instance.secretKey });
       if (payload?.sub) {
         const client = createClerkClient(instance);
         req.user = await syncUser(payload.sub, client);
