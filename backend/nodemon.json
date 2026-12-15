@@ -1,0 +1,5 @@
+{
+  "watch": ["app.js", "server.js", "controllers", "lib", "middlewares", "routes", ".env"],
+  "ext": "js,json",
+  "ignore": [".pgdata", "node_modules", "tests", "prisma", "scripts"]
+}

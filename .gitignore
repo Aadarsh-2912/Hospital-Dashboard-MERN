@@ -1,0 +1,14 @@
+node_modules
+dist
+
+# Local env files (commit the .env.example files instead)
+.env
+.env.local
+!.env.example
+
+# Local DB data and env backups
+.pgdata
+.env.*.backup
+
+.dev.log
+dashboard/dist-doctor
