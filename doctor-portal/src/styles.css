@@ -378,6 +378,12 @@ kbd {
   margin: 0 6px 0 8px;
   text-align: right;
   line-height: 1.25;
+  flex-shrink: 0;
+}
+
+.doc-who .strong,
+.doc-who .sub {
+  white-space: nowrap;
 }
 
 .doc-content {
