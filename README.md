@@ -28,6 +28,25 @@ A modern, multi-portal hospital management system featuring dedicated interfaces
 
 ---
 
+## How to Access & Test
+
+Each portal uses its own **Clerk** authentication instance (supporting **Google Sign-In** and **Email/Password** sign-up). Anyone can sign up and test all three portals directly:
+
+1. **Patient Portal** — [hospital-dashboard-mern.vercel.app](https://hospital-dashboard-mern.vercel.app)
+   - Click **Sign In** / **Sign Up** to create a patient account.
+   - Browse departments, pick a doctor & available time slot, and book an appointment.
+   - View, manage, or cancel upcoming appointments from your patient dashboard.
+2. **Doctor Portal** — [hospital-dashboard-mern-e1dn.vercel.app](https://hospital-dashboard-mern-e1dn.vercel.app)
+   - Sign up or sign in with any account (automatically granted `DOCTOR` access).
+   - View incoming patient appointments and update consultation statuses.
+3. **Admin Dashboard** — [hospital-dashboard-mern-dz3n.vercel.app](https://hospital-dashboard-mern-dz3n.vercel.app)
+   - Sign up or sign in with any account (automatically granted `ADMIN` access).
+   - Add new doctors, manage departments, view all appointments, and inspect patient messages.
+4. **API Health Check** — [hospital-dashboard-mern-self.vercel.app/api/health](https://hospital-dashboard-mern-self.vercel.app/api/health)
+   - Returns `{ "ok": true, "auth": "clerk" }` when the serverless backend is up.
+
+---
+
 ## Key Features
 
 ### Patient Portal (`frontend`)

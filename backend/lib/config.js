@@ -5,14 +5,17 @@ export const clerkInstances = [
   {
     secretKey: process.env.CLERK_SECRET_KEY,
     publishableKey: process.env.CLERK_PUBLISHABLE_KEY,
+    portalRole: "PATIENT",
   },
   {
     secretKey: process.env.CLERK_SECRET_KEY_DOCTOR,
     publishableKey: process.env.CLERK_PUBLISHABLE_KEY_DOCTOR,
+    portalRole: "DOCTOR",
   },
   {
     secretKey: process.env.CLERK_SECRET_KEY_ADMIN,
     publishableKey: process.env.CLERK_PUBLISHABLE_KEY_ADMIN,
+    portalRole: "ADMIN",
   },
 ].filter((i) => looksReal(i.secretKey, "sk_") && looksReal(i.publishableKey, "pk_"));
 

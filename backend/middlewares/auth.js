@@ -28,25 +28,31 @@ export const linkDoctorAccount = async (user) => {
  * ADMIN when the email is in ADMIN_EMAILS or Clerk publicMetadata.role === "admin";
  * DOCTOR when a Doctor record has the same email; otherwise PATIENT.
  */
-const syncUser = async (clerkId, client) => {
+const syncUser = async (clerkId, client, portalRole = "PATIENT") => {
   const existing = await prisma.user.findUnique({ where: { clerkId } });
-  if (existing) return existing;
+  if (existing) {
+    if (portalRole !== "PATIENT" && existing.role !== portalRole && existing.role !== "ADMIN") {
+      return prisma.user.update({ where: { id: existing.id }, data: { role: portalRole } });
+    }
+    return existing;
+  }
 
   const clerkUser = await client.users.getUser(clerkId);
   const email = primaryEmail(clerkUser);
   if (!email) throw new ErrorHandler("Your account has no email address.", 400);
 
-  const isAdmin = adminEmails.includes(email) || clerkUser.publicMetadata?.role === "admin";
+  const isAdmin = portalRole === "ADMIN" || adminEmails.includes(email) || clerkUser.publicMetadata?.role === "admin";
+  const resolvedRole = isAdmin ? "ADMIN" : portalRole === "DOCTOR" ? "DOCTOR" : "PATIENT";
 
   const user = await prisma.user.upsert({
     where: { email },
-    update: { clerkId, firstName: clerkUser.firstName, lastName: clerkUser.lastName, ...(isAdmin && { role: "ADMIN" }) },
+    update: { clerkId, firstName: clerkUser.firstName, lastName: clerkUser.lastName, role: resolvedRole },
     create: {
       clerkId,
       email,
       firstName: clerkUser.firstName,
       lastName: clerkUser.lastName,
-      role: isAdmin ? "ADMIN" : "PATIENT",
+      role: resolvedRole,
     },
   });
   return linkDoctorAccount(user);
@@ -84,7 +90,7 @@ export const requireUser = catchAsyncErrors(async (req, res, next) => {
       const payload = await verifyClerkToken(token, { secretKey: instance.secretKey });
       if (payload?.sub) {
         const client = createClerkClient(instance);
-        req.user = await syncUser(payload.sub, client);
+        req.user = await syncUser(payload.sub, client, instance.portalRole);
         return next();
       }
     } catch {
