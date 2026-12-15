@@ -282,3 +282,14 @@ body { background: transparent !important; }
 :root[data-theme="dark"] .steps-card .btn-primary { color: #06150d; }
 .cta-band .btn-primary { background: #fff; color: #0b3d31; }
 .cta-band .btn-primary:hover:not(:disabled) { background: #e8f3ee; }
+
+/* ── Contrast pass (checked with an automated WCAG scan, both themes) ── */
+:root { --faint: #7d7f77; }
+:root[data-theme="dark"] { --faint: #868880; }
+:root[data-theme="dark"] .acct-btn, :root[data-theme="dark"] .avatar-fill { color: #06150d; }
+:root[data-theme="dark"] .next-card .badge { color: #14623a; background: rgba(31, 138, 76, 0.16); }
+:root[data-theme="dark"] .next-card .badge .dot, :root[data-theme="dark"] .next-card .badge::before { background: #14623a; }
+.step-label, .choice-blurb { color: var(--muted); }
+:root[data-theme="dark"] .steps-card { --accent: #0b6e55; --accent-ink: #0b6e55; }
+:root[data-theme="dark"] .steps-card .btn-primary { background: #0b6e55; color: #fff; }
+:root[data-theme="dark"] .side-badge, :root[data-theme="dark"] .btn-count, :root[data-theme="dark"] .count-badge, :root[data-theme="dark"] .nav-badge { color: #06150d; }
