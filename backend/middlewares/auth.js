@@ -1,6 +1,6 @@
-import { clerkClient, getAuth } from "@clerk/express";
+import { createClerkClient, verifyToken } from "@clerk/express";
 import { prisma } from "../lib/prisma.js";
-import { adminEmails, authMode, clerkConfigured } from "../lib/config.js";
+import { adminEmails, authMode, clerkConfigured, clerkInstances } from "../lib/config.js";
 import { verifyToken } from "../lib/tokens.js";
 import { catchAsyncErrors } from "./catchAsyncErrors.js";
 import ErrorHandler from "./error.js";
@@ -28,11 +28,11 @@ export const linkDoctorAccount = async (user) => {
  * ADMIN when the email is in ADMIN_EMAILS or Clerk publicMetadata.role === "admin";
  * DOCTOR when a Doctor record has the same email; otherwise PATIENT.
  */
-const syncUser = async (clerkId) => {
+const syncUser = async (clerkId, client) => {
   const existing = await prisma.user.findUnique({ where: { clerkId } });
   if (existing) return existing;
 
-  const clerkUser = await clerkClient.users.getUser(clerkId);
+  const clerkUser = await client.users.getUser(clerkId);
   const email = primaryEmail(clerkUser);
   if (!email) throw new ErrorHandler("Your account has no email address.", 400);
 
@@ -76,10 +76,22 @@ export const requireUser = catchAsyncErrors(async (req, res, next) => {
   if (!clerkConfigured) {
     return next(new ErrorHandler("Authentication is not configured on the server (CLERK_SECRET_KEY).", 503));
   }
-  const { userId } = getAuth(req);
-  if (!userId) return next(new ErrorHandler("Please sign in to continue.", 401));
-  req.user = await syncUser(userId);
-  next();
+  const token = req.headers.authorization?.replace(/^Bearer\s+/i, "");
+  if (!token) return next(new ErrorHandler("Please sign in to continue.", 401));
+
+  for (const instance of clerkInstances) {
+    try {
+      const payload = await verifyToken(token, { secretKey: instance.secretKey });
+      if (payload?.sub) {
+        const client = createClerkClient(instance);
+        req.user = await syncUser(payload.sub, client);
+        return next();
+      }
+    } catch {
+      // Try next configured Clerk instance
+    }
+  }
+  return next(new ErrorHandler("Please sign in to continue.", 401));
 });
 
 const requireRole = (...roles) => [

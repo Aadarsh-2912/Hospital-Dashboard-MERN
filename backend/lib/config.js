@@ -1,9 +1,22 @@
 const looksReal = (value, prefix) =>
   Boolean(value) && value.startsWith(prefix) && !value.includes("placeholder") && !value.includes("xxxx");
 
-export const clerkConfigured =
-  looksReal(process.env.CLERK_SECRET_KEY, "sk_") &&
-  looksReal(process.env.CLERK_PUBLISHABLE_KEY, "pk_");
+export const clerkInstances = [
+  {
+    secretKey: process.env.CLERK_SECRET_KEY,
+    publishableKey: process.env.CLERK_PUBLISHABLE_KEY,
+  },
+  {
+    secretKey: process.env.CLERK_SECRET_KEY_DOCTOR,
+    publishableKey: process.env.CLERK_PUBLISHABLE_KEY_DOCTOR,
+  },
+  {
+    secretKey: process.env.CLERK_SECRET_KEY_ADMIN,
+    publishableKey: process.env.CLERK_PUBLISHABLE_KEY_ADMIN,
+  },
+].filter((i) => looksReal(i.secretKey, "sk_") && looksReal(i.publishableKey, "pk_"));
+
+export const clerkConfigured = clerkInstances.length > 0;
 
 /**
  * "local"  -> email + password accounts stored in Postgres, JWT sessions (no third-party services).
