@@ -293,3 +293,6 @@ body { background: transparent !important; }
 :root[data-theme="dark"] .steps-card { --accent: #0b6e55; --accent-ink: #0b6e55; }
 :root[data-theme="dark"] .steps-card .btn-primary { background: #0b6e55; color: #fff; }
 :root[data-theme="dark"] .side-badge, :root[data-theme="dark"] .btn-count, :root[data-theme="dark"] .count-badge, :root[data-theme="dark"] .nav-badge { color: #06150d; }
+.event.is-seen { opacity: 0.82; }
+:root[data-theme="dark"] .week-count { color: #0c0d0b; }
+.event.is-seen { opacity: 0.92; }
