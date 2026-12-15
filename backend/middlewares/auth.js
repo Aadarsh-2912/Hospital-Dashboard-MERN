@@ -11,16 +11,31 @@ const primaryEmail = (clerkUser) =>
     clerkUser.emailAddresses[0]
   )?.emailAddress?.toLowerCase();
 
-/** Links a user to the Doctor record with the same email (if any) and gives them the DOCTOR role. */
+/** Links a user to the Doctor record with the same email (or creates one for DOCTOR sign-ups). */
 export const linkDoctorAccount = async (user) => {
   if (user.role === "ADMIN") return user;
   const doctor = await prisma.doctor.findUnique({ where: { email: user.email } });
-  if (!doctor || (doctor.userId && doctor.userId !== user.id)) return user;
-  const [, updated] = await prisma.$transaction([
-    prisma.doctor.update({ where: { id: doctor.id }, data: { userId: user.id } }),
-    prisma.user.update({ where: { id: user.id }, data: { role: "DOCTOR" } }),
-  ]);
-  return updated;
+  if (doctor) {
+    if (doctor.userId && doctor.userId !== user.id) return user;
+    const [, updated] = await prisma.$transaction([
+      prisma.doctor.update({ where: { id: doctor.id }, data: { userId: user.id } }),
+      prisma.user.update({ where: { id: user.id }, data: { role: "DOCTOR" } }),
+    ]);
+    return updated;
+  }
+  if (user.role === "DOCTOR") {
+    await prisma.doctor.create({
+      data: {
+        userId: user.id,
+        firstName: user.firstName || "Doctor",
+        lastName: user.lastName || "User",
+        email: user.email,
+        phone: user.phone || "0000000000",
+        department: "General Medicine",
+      },
+    });
+  }
+  return user;
 };
 
 /**
