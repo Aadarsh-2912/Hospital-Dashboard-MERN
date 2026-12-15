@@ -46,10 +46,11 @@ export const linkDoctorAccount = async (user) => {
 const syncUser = async (clerkId, client, portalRole = "PATIENT") => {
   const existing = await prisma.user.findUnique({ where: { clerkId } });
   if (existing) {
+    let user = existing;
     if (portalRole !== "PATIENT" && existing.role !== portalRole && existing.role !== "ADMIN") {
-      return prisma.user.update({ where: { id: existing.id }, data: { role: portalRole } });
+      user = await prisma.user.update({ where: { id: existing.id }, data: { role: portalRole } });
     }
-    return existing;
+    return user.role === "DOCTOR" ? linkDoctorAccount(user) : user;
   }
 
   const clerkUser = await client.users.getUser(clerkId);
